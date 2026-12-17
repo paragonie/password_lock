@@ -1,3 +1,9 @@
+## Unreleased
+
+* **Breaking change** — Removed `PasswordLock::upgradeFromVersion1()` because
+  it used the old password hash as the new password. Reset passwords for
+  accounts whose credentials were created by this method.
+
 ## Version 3.1.1 (2024-5-08)
 
 * Update dependencies.

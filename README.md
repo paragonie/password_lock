@@ -80,17 +80,6 @@ $newKey = \Defuse\Crypto\Key::createNewRandomKey();
 $newHash = PasswordLock::rotateKey($storeMe, $key, $newKey);
 ```
 
-### Migrate from Version 1 of the library
-
-```php
-$newHash = PasswordLock::upgradeFromVersion1(
-    $_POST['password'],
-    $oldHash,
-    $oldKey,
-    $newKey
-);
-```
-
 ## Support Contracts
 
 If your company uses this library in their products or services, you may be
