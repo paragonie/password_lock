@@ -1,30 +1,42 @@
 name: Psalm
 
-on: [push]
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   psalm:
-    name: Psalm on PHP ${{ matrix.php-versions }}
-    runs-on: ${{ matrix.operating-system }}
+    name: Psalm on PHP ${{ matrix.php }}
+    runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
-        operating-system: ['ubuntu-latest']
-        php-versions: ['8.2']
+        php: ['7.3', '8.2']
+
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Setup PHP
-        uses: shivammathur/setup-php@v2
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
-          php-version: ${{ matrix.php-versions }}
-          tools: psalm:4
+          php-version: ${{ matrix.php }}
+          extensions: mbstring, intl, sodium
           coverage: none
+          tools: composer:v2
 
-      - name: Install Composer dependencies
-        uses: "ramsey/composer-install@v3"
-        with:
-          composer-options: --no-dev
+      - name: Install dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
 
-      - name: Static Analysis
-        run: psalm
+      - name: Static analysis
+        # Match the syntax of the dependencies Composer installed for this PHP version.
+        env:
+          PHP_TARGET: ${{ matrix.php }}
+        run: vendor/bin/psalm --php-version="$PHP_TARGET"
